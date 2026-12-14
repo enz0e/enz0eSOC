@@ -1,0 +1,6 @@
+.env*
+*.log
+*.jsonl
+*.pcap*
+private/
+__pycache__/

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>enz0eSOC • Alert review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d14;color:#eef3fc;font:15px/1.56 system-ui;--a:#59e4ce;--m:#a1aec4}main,header{width:min(1080px,92%);margin:auto}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:22px 0;border-bottom:1px solid #263140}strong{font-size:22px;letter-spacing:-1px}em{color:var(--a);font-style:normal}small,label{font:12px monospace;letter-spacing:1px;color:var(--m)}h1{font-size:clamp(29px,4vw,43px);letter-spacing:-1.6px;margin:4px 0}section{margin:36px 0 20px;flex-wrap:wrap}article{border:1px solid #263140;background:linear-gradient(125deg,#141e2c,#101620);border-radius:16px;padding:24px;min-width:0}h2{font-size:18px;margin:0 0 18px}p{color:var(--m);margin:8px 0}button,select{font:inherit;color:#dae3f4;background:#1a2536;border:1px solid #324157;border-radius:8px;padding:9px 14px;cursor:pointer}button[aria-pressed=true]{color:var(--a);background:#123635;border-color:#368e83}button:hover{border-color:var(--a)}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}.stats{grid-template-columns:repeat(3,1fr)}b{display:block;font-size:32px;letter-spacing:-1px;margin:6px 0}i{display:block;background:#233044;border-radius:4px;height:16px;margin:8px 0 20px}i:before{content:"";display:block;background:var(--c,#968afa);width:var(--w);height:100%;border-radius:4px}footer{margin:24px 0;color:var(--m)}details{margin-top:18px;border-top:1px solid #263140;padding-top:15px}summary{cursor:pointer;color:var(--a)}code{color:#c4baff}.row{flex-wrap:wrap}button{font-size:14px} @media(max-width:740px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);gap:5px}.stats article{padding:10px}.stats small{font-size:10px;letter-spacing:0}.stats b{font-size:21px}.stats p{font-size:12px}article{padding:18px}header small{font-size:10px}}
+</style>
+<header><strong><em>◈</em> enz0e<em>SOC</em></strong><small>JOSEPH LEWIS &nbsp; / &nbsp; LAB 01</small></header>
+<main><section><div><small><em>SIMULATED INCIDENT</em> &nbsp; / &nbsp; SSH-001</small><h1>SSH alert review</h1><p>47 failed logins across three accounts in 60 seconds</p></div><div><button aria-pressed=false>Baseline</button> <button aria-pressed=true>Optimized</button></div></section>
+<div class="grid stats" aria-live=polite><article><small>RESPONSE</small><b id=time>10.02 s</b><p>Total duration</p></article><article><small>OUTPUT</small><b id=count>333</b><p>Tokens</p></article><article><small>GENERATION</small><b id=rate>56.67</b><p>Tokens / sec</p></article></div>
+<div class=grid><article><div class=row><h2>Run comparison</h2><select aria-label="Compare metric"><option>Duration</option><option>Output tokens</option><option>Tokens / sec</option><option>Prompt time</option></select></div><br>
+<div class=row>Baseline <span></span></div><i></i><div class=row>Optimized <span></span></div><i style="--c:var(--a)"></i>
+<em id=delta></em><p>One observation per setup. The prompt, output limit and thinking mode changed together.</p></article>
+<article><small>QWEN3.5 9B &nbsp; / &nbsp; LOCAL INFERENCE</small><h2 style="margin-top:12px">Analyst review</h2><div id=review></div>
+<details><summary>Inspect alert evidence</summary><p>Source <code>192.0.2.50</code> (synthetic)<br>Destination Ubuntu Server<br>Accounts root, admin, ubuntu</p><p>No successful login was observed in the sample. The authentication method and subsequent activity are unknown.</p></details></article></div>
+<footer>enz0eSOC &nbsp; / &nbsp; 14 Dec 2026 &nbsp; · &nbsp; Offline case study &nbsp; · &nbsp; No live telemetry</footer></main>
+<script>
+const $=s=>document.querySelector(s), buttons=document.querySelectorAll('button');
+const data=[[94.99,10.02,' s'],[3492,333,''],[58.01,56.67,''],[34.77,0.14,' s']];
+function compare(){
+ const [a,b,u]=data[$('select').selectedIndex];
+ document.querySelectorAll('i').forEach((bar,j)=>{
+ const n=j?b:a;bar.style.setProperty('--w',100*n/Math.max(a,b)+'%');
+ bar.previousElementSibling.querySelector('span').textContent=n+u;
+ });
+ $('#delta').textContent=((1-b/a)*100).toFixed(1)+'% lower in the optimized run';
+}
+function show(j){
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(j===k)));
+ ['#time','#count','#rate'].forEach((s,k)=>$(s).textContent=data[k][j]+data[k][2]);
+ $('#review').innerHTML=j?'<em>Medium · Possible password guessing</em><p>The model chose T1110.001. Verify the authentication method before accepting that label. The failure count alone cannot establish intent or rule out a misconfigured client.</p>':'<em>Suspected brute force · T1110</em><p>The model spotted the documentation address but overstated its confidence in malicious intent. Check whether scheduled jobs or authorized tests explain the burst.</p>';
+}
+buttons.forEach((b,j)=>b.onclick=()=>show(j));$('select').onchange=compare;show(1);compare();
+</script></html>
