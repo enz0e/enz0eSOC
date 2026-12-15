@@ -1,0 +1,14 @@
+[Unit]
+Description=enz0eSOC dashboard
+
+[Service]
+WorkingDirectory=%h/enz0eSOC
+ExecStart=/usr/bin/python3 -B -u src/dashboard.py
+UMask=0077
+NoNewPrivileges=yes
+Type=simple
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

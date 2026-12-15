@@ -1,0 +1,11 @@
+[Unit]
+Description=enz0eSOC incidents
+
+[Service]
+WorkingDirectory=%h/enz0eSOC
+ExecStart=/usr/bin/python3 -B -u src/incident_manager.py scan
+UMask=0077
+NoNewPrivileges=yes
+Type=oneshot
+TimeoutStartSec=20min
+StandardInput=file:/var/log/suricata/eve.json

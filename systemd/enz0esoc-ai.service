@@ -1,0 +1,11 @@
+[Unit]
+Description=enz0eSOC ai
+
+[Service]
+WorkingDirectory=%h/enz0eSOC
+ExecStart=/usr/bin/python3 -B -u src/ai_triage.py --run --prowlarr-domain example.invalid
+UMask=0077
+NoNewPrivileges=yes
+Type=oneshot
+TimeoutStartSec=20min
+StandardInput=file:/var/log/suricata/eve.json

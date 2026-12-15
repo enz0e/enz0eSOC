@@ -1,28 +1,68 @@
 # enz0eSOC
 
-Joseph Lewis • Local AI for security alert review
+A single-user security dashboard for a Suricata home lab. It turns EVE records into hourly comparisons, links related TCP cases and offers local model suggestions alongside the evidence.
 
-Can a smaller response make SSH triage faster without overstating the evidence?
+**1.0.0-rc1** · Python 3.11+ · Linux · SQLite · Optional Ollama
 
-Open [the live dashboard](https://enz0e.github.io/enz0eSOC/) or download [index.html](index.html) and open it locally in a browser. Switch between runs, compare metrics and expand the alert evidence. All data is static. No server access or API keys are needed.
+[Setup](docs/setup.md) · [Case studies](docs/investigations.md) · [Security](SECURITY.md) · [Live portfolio](https://enz0e.github.io/enz0eSOC/) · [Release notes](CHANGELOG.md)
 
-## Case 001 — SSH authentication failures
+## Earlier experiments
 
-A synthetic alert recorded 47 failures across three accounts in 60 seconds. Both runs suggested brute force. Neither established malicious intent. Before escalating, check the authentication method, scheduled jobs and subsequent successful logins. The model only advises a human reviewer.
+[Interactive SSH benchmark](https://enz0e.github.io/enz0eSOC/benchmark.html) · [Benchmark notes](BENCHMARK.md) · [ENZ-001 investigation](ENZ-001.md)
 
-| Qwen3.5 9B | Total seconds | Prompt seconds | Output tokens | Tokens/s |
-|---|---:|---:|---:|---:|
-| Baseline |94.99|34.77|3492|58.01|
-| Short prompt with thinking disabled |10.02|0.14|333|56.67|
+Use the current modules under `src/` for new installations. The original root-level scripts remain available for the earlier experiments.
 
-Observed latency fell 89.5% while generation throughput fell slightly. Each setup ran once. Prompt wording, output limits and runtime state may all affect these results. The optimized run used temperature 0.1, a 400-token output cap and 4096 context.
+## From alert to analyst decision
 
-## Next experiment
+One lab hour produced 30 TCP stream matches across eight rules. The same two endpoints appeared in all seven flows. The dashboard linked the cases into one review group while retaining the eight original records. No alert supplied a DNS application label, so the application remains unverified.
 
-With both models installed in local Ollama, run `python3 benchmark.py`. This new comparison uses the same prompt and settings for both models. It prints one JSON record per model. Separate cold starts from repeated warm runs and review answer quality before choosing a model. The dashboard displays the original measurements only.
+![Group evidence with baseline counts and an unverified AI assessment](docs/group-review.webp)
+
+## Architecture
+
+```mermaid
+flowchart TD
+  E[Suricata EVE file] --> M[Incremental monitor]
+  E --> B[Hourly baseline scan]
+  E --> H[Chart index]
+  M --> C[(Monitor counts)]
+  B --> D[(Cases and groups)]
+  H --> T[(30-day history)]
+  E --> A[Selected rule summaries]
+  D --> Q[Case review queue]
+  Q --> L[Local Ollama]
+  A --> L
+  L --> R[Private JSON reports]
+  R --> UI[Loopback dashboard]
+  C --> UI
+  T --> UI
+  D --> UI
+  UI -->|Analyst decisions| D
+```
+
+The dashboard reads local data and records keyed analyst decisions. Investigation suggestions cannot change case status. The monitor and chart index use separate checkpoints. Historical charts can retain hours that are no longer available to the baseline scanner.
+
+## Run the synthetic tests
+
+From the repository root on Linux with Python 3.11+ and the America/Chicago timezone installed, run the following command. No third-party Python packages, live EVE data or model downloads are needed.
+
+```sh
+sh tests/run.sh
+```
+
+## Tools
+
+| Module | Responsibility |
+|---|---|
+| monitor.py | Incremental EVE counting, timing exceptions and checkpoints |
+| investigator.py | Per-rule routes and query names with per-run aliases |
+| cadence.py, correlator.py | Interval statistics and descriptive timing overlap |
+| baseline.py, incident_manager.py | Compare a completed hour, store flagged cases and record decisions |
+| consolidate.py | Preview related TCP/53 cases using endpoints, flows and timing |
+| classifier.py, alert_analyzer.py | Rule context and optional model review |
+| ai_triage.py, case_ai.py | Scheduled rule and investigation review queues |
+| soc_history.py, dashboard.py | Retained charts, case pages, sign-in and host metrics |
 
 ## Scope
 
-Implemented — standalone dashboard and local benchmark client.
-
-Planned — sanitized Suricata case studies, Wazuh endpoint monitoring and analyst review workflow. Keep raw events, private network details, credentials and automated actions outside the public site.
+This is a personal lab project. The 48-hour baseline is a heuristic, coverage is estimated from minutes with records, and a match may describe ordinary activity. The dashboard does not block traffic or change Suricata rules. See the [release review](docs/review.md) for test scope and unresolved limitations.
